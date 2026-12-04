@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Gramoria — Umoria isometrico</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  html, body { margin: 0; height: 100%; background: #07060c; color: #e8e2d0; overflow: hidden; font-family: Georgia, 'Times New Roman', serif; }
+  canvas { position: absolute; left: 0; top: 0; }
+  #txt { pointer-events: none; }
+  .overlay { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+    background: radial-gradient(ellipse at center, #2b2340 0%, #07060c 75%); z-index: 10; text-align: center; }
+  h1 { font-size: 56px; margin: 0; color: #f0d890; letter-spacing: 6px; text-shadow: 0 3px 12px #000; }
+  h2 { font-weight: normal; margin: 0; color: #b9aee0; font-size: 20px; }
+  button { font: inherit; font-size: 20px; padding: 12px 34px; border-radius: 8px; border: 2px solid #8a7340; background: #3a2f22; color: #ffe9a8; cursor: pointer; min-width: 280px; }
+  button:hover { background: #4d3e2b; }
+  .hint { max-width: 760px; color: #a69fbd; font-size: 15px; line-height: 1.5; }
+  #menu, #end { display: none; }
+  #loading { font-size: 20px; color: #c9c0e0; }
+</style>
+</head>
+<body>
+<canvas id="map"></canvas>
+<canvas id="txt"></canvas>
+<div id="title" class="overlay">
+  <h1>GRAMORIA</h1>
+  <h2>Dungeons of Moria — edizione isometrica</h2>
+  <div id="loading">Caricamento grafica…</div>
+  <div id="menu" class="overlay" style="position:static;background:none;">
+    <button id="btnNew">Nuova partita</button>
+    <button id="btnLoad">Carica partita da file…</button>
+    <input id="fileLoad" type="file" accept=".sav,application/octet-stream" style="display:none">
+    <div class="hint">
+      I comandi da tastiera sono quelli originali di Umoria 5.7 (premi <b>?</b> in gioco per l'aiuto).
+      Le frecce e il tastierino numerico muovono il personaggio, <b>Maiusc+freccia</b> corre, la rotella del mouse cambia lo zoom.
+      Per salvare usa <b>Ctrl+X</b> (oppure <b>^</b> seguito da <b>X</b>): il file della partita viene scaricato
+      e potrai ricaricarlo da qui.<br>
+      In città: <b>1-6</b> entra nei negozi, <b>7</b> usa una pergamena di Word of Recall, <b>&gt;</b> scende nel dungeon.
+    </div>
+  </div>
+</div>
+<div id="end" class="overlay">
+  <h1>GRAMORIA</h1>
+  <h2 id="endmsg"></h2>
+  <button id="btnDownload">Scarica di nuovo il salvataggio</button>
+  <button id="btnAgain">Torna al menu</button>
+</div>
+<script>/*DATA*/</script>
+<script>/*RUNTIME*/</script>
+<script>/*APP*/</script>
+</body>
+</html>
