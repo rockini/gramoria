@@ -106,6 +106,10 @@ static void characterGenerateStatsAndRace() {
     py.flags.see_infra = race.infra_vision;
 }
 
+// GRAMORIA: which choice menu is on screen (1 race, 2 sex, 3 class) and the classes offered
+int web_menu = 0;
+int web_menu_classes = 0;
+
 // Prints a list of the available races: Human, Elf, etc.,
 // shown during the character creation screens.
 static void displayCharacterRaces() {
@@ -131,6 +135,7 @@ static void displayCharacterRaces() {
 // Allows player to select a race -JWT-
 static void characterChooseRace() {
     displayCharacterRaces();
+    web_menu = 1;
 
     int id;
     while (true) {
@@ -146,6 +151,7 @@ static void characterChooseRace() {
             terminalBellSound();
         }
     }
+    web_menu = 0;
     py.misc.race_id = (uint8_t) id;
 
     putString(character_races[id].name, Coord_t{3, 15});
@@ -268,6 +274,7 @@ static void characterSetGender() {
     clearToBottom(20);
     putString("Choose a sex (? for Help):", Coord_t{20, 2});
     putString("m) Male       f) Female", Coord_t{21, 2});
+    web_menu = 2;
 
     while (true) {
         moveCursor(Coord_t{20, 29});
@@ -276,10 +283,12 @@ static void characterSetGender() {
         if (key == 'f' || key == 'F') {
             playerSetGender(false);
             putString("Female", Coord_t{4, 15});
+            web_menu = 0;
             break;
         } else if (key == 'm' || key == 'M') {
             playerSetGender(true);
             putString("Male", Coord_t{4, 15});
+            web_menu = 0;
             break;
         } else if (key == '?') {
             displayTextHelpFile(config::files::welcome_screen);
@@ -415,6 +424,8 @@ static void characterGetClass() {
         entry = 0;
     }
     auto class_count = displayRaceClasses(py.misc.race_id, class_list);
+    web_menu = 3;
+    web_menu_classes = (int) character_races[py.misc.race_id].classes_bit_field;
 
     // Reset the class ID
     py.misc.class_id = 0;
@@ -425,6 +436,7 @@ static void characterGetClass() {
 
         int id = key - 97; // ASCII `a`, setting id to 0-5
         if (id >= 0 && id < class_count) {
+            web_menu = 0;
             generateCharacterClass(class_list[id]);
             break;
         } else if (key == '?') {

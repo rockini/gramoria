@@ -29,6 +29,18 @@ items={}
 for sh in ['amuleti','anelli','armature','books','cappelli','cibo','gemme','melee1','melee2','missile','picconi','pozioni1','pozioni2','scarpe','scroll','scudi','staff','wand']:
     items[sh]=[enc(load(sh,i),96) for i in range(count(sh))]
 A['items']=items
+def encbg(name,maxw,q=80):
+    im=Image.open(S+'bg/'+name+'.png').convert('RGBA'); s=min(1.0,maxw/im.size[0])
+    if s<1: im=im.resize((round(im.size[0]*s),round(im.size[1]*s)),Image.LANCZOS)
+    b=io.BytesIO(); im.save(b,'WEBP',quality=q,method=6)
+    return 'data:image/webp;base64,'+base64.b64encode(b.getvalue()).decode()
+A['flav']={k:[enc(load(sh,i),80) for i in range(count(sh))] for k,sh in [('potion','pozioni'),('mushroom','funghi'),('metal','bacchette_metallo'),('wood','Bastoni_legno'),('ring','anelli_amuleti_pergamena')]}
+A['stat']=[enc(load('icone_caratteristiche',i),96) for i in range(13)]
+A['status']=[enc(load('stati',i),96) for i in range(8)]
+A['bolt']=[enc(load('magie_proiettile',i),200) for i in range(7)]
+A['ball']=[enc(load('magie_esplosione',i),220) for i in range(7)]
+A['cards']={k:[enc(load(sh,i),330,q=85) for i in range(count(sh))] for k,sh in [('race','scelta_razza'),('sex','scelta_sesso'),('class','scelta_classe')]}
+A['bg']={'popup':encbg('popup',1254),'stato':encbg('stato',406),'costruzione':encbg('costruzione',1600)}
 A['itemmap']=json.load(open(os.path.join(os.environ.get('SPRITES','build/sprites/'),'itemmap.json')))
 print(len(A['mon']),len(A['spell']))
 s=json.dumps(A)

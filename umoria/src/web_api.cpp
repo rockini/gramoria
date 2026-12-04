@@ -27,6 +27,49 @@ WEB_EXPORT(web_screen) WebScreen *web_screen() {
 // [3] reserved
 static int32_t web_map_buf[MAX_HEIGHT * MAX_WIDTH * 4];
 
+// Flavour (random appearance) of potions, mushrooms, wands, staffs, rings and amulets:
+// 1 + index of the name in the original, unshuffled table (the order of the GRAMORIA icon sheets).
+struct WebFlavourTables {
+    const char *colors[MAX_COLORS], *mushrooms[MAX_MUSHROOMS], *woods[MAX_WOODS], *metals[MAX_METALS], *rocks[MAX_ROCKS], *amulets[MAX_AMULETS];
+    WebFlavourTables() {
+        for (int i = 0; i < MAX_COLORS; i++) colors[i] = ::colors[i];
+        for (int i = 0; i < MAX_MUSHROOMS; i++) mushrooms[i] = ::mushrooms[i];
+        for (int i = 0; i < MAX_WOODS; i++) woods[i] = ::woods[i];
+        for (int i = 0; i < MAX_METALS; i++) metals[i] = ::metals[i];
+        for (int i = 0; i < MAX_ROCKS; i++) rocks[i] = ::rocks[i];
+        for (int i = 0; i < MAX_AMULETS; i++) amulets[i] = ::amulets[i];
+    }
+};
+static WebFlavourTables web_flavours;
+
+static int webFind(const char *const *orig, int n, const char *name) {
+    for (int i = 0; i < n; i++) {
+        if (orig[i] == name) return i + 1;
+    }
+    return 0;
+}
+
+static int webFlavour(Inventory_t const &item) {
+    int i = item.sub_category_id & (ITEM_SINGLE_STACK_MIN - 1);
+    switch (item.category_id) {
+        case TV_POTION1:
+        case TV_POTION2:
+            return i < MAX_COLORS ? webFind(web_flavours.colors, MAX_COLORS, colors[i]) : 0;
+        case TV_FOOD:
+            return i <= 20 ? webFind(web_flavours.mushrooms, MAX_MUSHROOMS, mushrooms[i]) : 0;
+        case TV_STAFF:
+            return i < MAX_WOODS ? webFind(web_flavours.woods, MAX_WOODS, woods[i]) : 0;
+        case TV_WAND:
+            return i < MAX_METALS ? webFind(web_flavours.metals, MAX_METALS, metals[i]) : 0;
+        case TV_RING:
+            return i < MAX_ROCKS ? webFind(web_flavours.rocks, MAX_ROCKS, rocks[i]) : 0;
+        case TV_AMULET:
+            return i < MAX_AMULETS ? webFind(web_flavours.amulets, MAX_AMULETS, amulets[i]) : 0;
+        default:
+            return 0;
+    }
+}
+
 static int webKnown(Inventory_t const &item) {
     return itemSetColorlessAsIdentified(item.category_id, item.sub_category_id, item.identification) ? 1 : 0;
 }
@@ -49,7 +92,7 @@ WEB_EXPORT(web_map) int32_t *web_map() {
             }
             if (!blind && seen && t.treasure_id != 0 && game.treasure.list[t.treasure_id].category_id != TV_INVIS_TRAP) {
                 Inventory_t const &it = game.treasure.list[t.treasure_id];
-                tr = it.category_id | (it.sub_category_id << 8) | (webKnown(it) << 16);
+                tr = it.category_id | (it.sub_category_id << 8) | (webKnown(it) << 16) | (webFlavour(it) << 17);
                 if (sym == ' ') sym = (char) it.sprite;
             }
             if (sym == ' ' && seen && !blind) {
@@ -69,7 +112,10 @@ WEB_EXPORT(web_map) int32_t *web_map() {
 // 0 level, 1 player y, 2 player x, 3 height, 4 width, 5 race, 6 class, 7 store id (-1),
 // 8 store owner id, 9 panel row_prt, 10 panel col_prt, 11 character generated, 12 blind,
 // 13 hp, 14 max hp, 15 hallucinating, 16 max width const, 17 dead, 18 max depth, 19 gold
-static int32_t web_state_buf[32];
+// 28 spell effect kind (1 bolt, 2 ball), 29 spell type, 30 bolt direction,
+// 31 character choice menu (1 race, 2 sex, 3 class), 32 classes offered (bit field), 33 status flags
+extern int web_fx_kind, web_fx_type, web_fx_dir, web_menu, web_menu_classes;
+static int32_t web_state_buf[48];
 
 WEB_EXPORT(web_state) int32_t *web_state() {
     int32_t *s = web_state_buf;
@@ -101,6 +147,11 @@ WEB_EXPORT(web_state) int32_t *web_state() {
     s[25] = (int32_t) stores[5].owner_id;
     s[26] = config::options::use_roguelike_keys ? 1 : 0;
     s[27] = py.flags.word_of_recall;
+    s[28] = web_fx_kind;
+    s[29] = web_fx_type;
+    s[30] = web_fx_dir;
+    s[31] = web_menu;
+    s[32] = web_menu_classes;
     return s;
 }
 
@@ -114,7 +165,7 @@ void webRowIcon(int row, int col, int kind, int a, int b) {
 }
 
 void webItemIcon(int row, int col, Inventory_t const &item) {
-    webRowIcon(row, col, 1, item.category_id, item.sub_category_id | (webKnown(item) << 8));
+    webRowIcon(row, col, 1, item.category_id, item.sub_category_id | (webKnown(item) << 8) | (webFlavour(item) << 9));
 }
 
 int main(int argc, char *argv[]);

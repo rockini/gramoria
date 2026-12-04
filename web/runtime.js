@@ -193,7 +193,7 @@ class MoriaRuntime {
     const p = this.ex.web_screen(); const b = this.memory.buffer;
     return { ch: new Uint8Array(b, p, 1920), attr: new Uint8Array(b, p + 1920, 1920), icon: new Int32Array(b, p + 3840, 96), cy: new Int32Array(b, p + 4224, 2)[0], cx: new Int32Array(b, p + 4224, 2)[1] };
   }
-  state() { return new Int32Array(this.memory.buffer, this.ex.web_state(), 32); }
+  state() { return new Int32Array(this.memory.buffer, this.ex.web_state(), 48); }
   map() { return new Int32Array(this.memory.buffer, this.ex.web_map(), 66 * 198 * 4); }
 }
 if (typeof module !== 'undefined') module.exports = { MoriaRuntime, ExitStatus };

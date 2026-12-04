@@ -21,6 +21,9 @@ clic, senza server e senza connessione.
    - `>` scende al livello 1
    - Tutti gli altri comandi (inventario, equipaggiamento, leggere, mangiare, studiare…) funzionano come sempre.
 
+Nella creazione del personaggio razza, sesso e classe si scelgono dalle carte illustrate:
+con la lettera indicata sulla carta (il tasto originale) oppure con un clic.
+
 Il punteggio (hall of fame) viene conservato nel browser (localStorage).
 
 ## Come è fatto
@@ -39,6 +42,8 @@ Modifiche al codice originale (cerca `GRAMORIA` nei sorgenti):
 | `dungeon_generate.cpp` | La città diventa una piccola area vuota con la scala in discesa sotto il giocatore. |
 | `game_run.cpp` | Comandi del menu città (`1`–`6`, `7`). Niente mostri casuali in città. |
 | `store.cpp`, `ui_inventory.cpp`, `ui.cpp` | Segnalano al renderer quale oggetto o magia c'è su ogni riga, per mostrare l'icona. |
+| `character.cpp` | Segnala al renderer quale menu di scelta (razza, sesso, classe) è aperto e quali classi sono disponibili. |
+| `spells.cpp` | Segnala al renderer tipo e direzione di proiettili, palle e soffi, per gli effetti grafici. |
 | `headers.h`, `web_stubs.cpp` | Adattamenti per WASI (niente `pwd.h`, `chmod`, eccezioni). |
 
 Il front end (`web/`) è composto da:
@@ -46,6 +51,8 @@ Il front end (`web/`) è composto da:
 - `runtime.js`: file system in memoria (WASI) e motore *asyncify*, che permette al codice C di aspettare un tasto senza bloccare il browser
 - `app.js`: rendering isometrico su canvas, testo sovrapposto, menu della città, ritratti dei negozianti, icone, animazioni di movimento, salvataggio e caricamento
 - `assets.json`: tutti gli sprite ritagliati dai fogli grafici (WebP in base64)
+- `fonts/`: il carattere Alegreya (SIL Open Font License, vedi `fonts/OFL.txt`), incluso nella pagina,
+  con le cifre allineate al posto di quelle "old style" per leggere meglio i numeri
 
 ## Compilare
 

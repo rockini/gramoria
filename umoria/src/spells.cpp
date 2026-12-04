@@ -805,12 +805,16 @@ static void spellFireBoltTouchesMonster(Tile_t &tile, int damage, int harm_type,
     }
 }
 
+// GRAMORIA: spell effect shown by the isometric renderer (kind 1 bolt, 2 ball/breath)
+int web_fx_kind = 0, web_fx_type = 0, web_fx_dir = 0;
+
 // Shoot a bolt in a given direction -RAK-
 void spellFireBolt(Coord_t coord, int direction, int damage_hp, int spell_type, const std::string &spell_name) {
     bool (*dummy)(Inventory_t *);
     int harm_type = 0;
     uint32_t weapon_type;
     spellGetAreaAffectFlags(spell_type, weapon_type, harm_type, &dummy);
+    web_fx_kind = 1; web_fx_type = spell_type; web_fx_dir = direction; // GRAMORIA
 
     Coord_t old_coord = Coord_t{0, 0};
 
@@ -855,6 +859,7 @@ void spellFireBall(Coord_t coord, int direction, int damage_hp, int spell_type, 
     int harm_type;
     uint32_t weapon_type;
     spellGetAreaAffectFlags(spell_type, weapon_type, harm_type, &destroy);
+    web_fx_kind = 1; web_fx_type = spell_type; web_fx_dir = direction; // GRAMORIA
 
     Coord_t old_coord = Coord_t{0, 0};
     Coord_t spot = Coord_t{0, 0};
@@ -887,6 +892,7 @@ void spellFireBall(Coord_t coord, int direction, int damage_hp, int spell_type, 
             }
 
             // The ball hits and explodes.
+            web_fx_kind = 2; // GRAMORIA
 
             // The explosion.
             for (int row = coord.y - max_distance; row <= coord.y + max_distance; row++) {
@@ -989,6 +995,7 @@ void spellBreath(Coord_t coord, int monster_id, int damage_hp, int spell_type, c
     int harm_type;
     uint32_t weapon_type;
     spellGetAreaAffectFlags(spell_type, weapon_type, harm_type, &destroy);
+    web_fx_kind = 2; web_fx_type = spell_type; web_fx_dir = 0; // GRAMORIA
 
     Coord_t location = Coord_t{0, 0};
 

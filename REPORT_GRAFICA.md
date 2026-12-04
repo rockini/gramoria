@@ -16,6 +16,15 @@ Gli elementi sono in ordine di importanza per il gioco.
 | `pavimenti` | parti orizzontali | 5 pavimenti, macerie, pietra smossa, scale su/giù, trappola, fossa |
 | `muri` | parti verticali | 5 muri, porta aperta/chiusa, vena minerale, nelle due direzioni |
 | `oggetti_mappa` | oggetti sulla mappa | 23 categorie |
+| `pozioni` | colori delle pozioni non identificate | **49 su 49** |
+| `funghi` | funghi e muffe non identificati | **22 su 22** |
+| `bacchette_metallo`, `Bastoni_legno` | metalli delle bacchette e legni dei bastoni | **25 + 25** |
+| `anelli_amuleti_pergamena` | pietre degli anelli, amuleti, pergamena | **32 + 11 + 1** |
+| `icone_caratteristiche` | caratteristiche e valori del personaggio | **13 su 13**, al posto delle scritte (STR, INT, …, LEV, EXP, MANA, MHP, CHP, AC, GOLD) nella barra laterale, nella creazione e nella scheda del personaggio |
+| `stati` | stati del personaggio | **8 su 8**, al posto delle scritte nella riga in basso |
+| `scelta_razza`, `scelta_sesso`, `scelta_classe` | carte della creazione del personaggio | **8 + 2 + 6**, al posto dei menu di testo. Si scelgono con il tasto originale (la lettera è sulla carta) o con un clic. |
+| `magie_proiettile`, `magie_esplosione` | effetti delle magie | **7 + 7**: proiettili orientati nella direzione del tiro, esplosioni per palle e soffi |
+| `sfondo_costruzione_personaggio`, `sfondo_popup`, `sfondo_stato` | sfondi | creazione del personaggio; finestre (negozi, inventario, elenchi, schede); barra laterale semitrasparente |
 | fogli oggetti (`armature`, `melee1/2`, `missile`, `pozioni1/2`, `scroll`, `anelli`, `amuleti`, `wand`, `staff`, `cibo`, `gemme`, `cappelli`, `scarpe`, `scudi`, `picconi`) | icone di inventario e negozio | **327 tipi** di oggetto associati automaticamente per nome |
 
 Ho ritagliato gli sprite dai fogli in automatico: lo sfondo è stato rimosso e le
@@ -30,8 +39,9 @@ riconoscimento del testo.
 
 | Elemento | Situazione attuale | Cosa servirebbe |
 |---|---|---|
-| **Angoli e pilastri dei muri** | Dove due muri si incontrano disegno i due tratti incrociati. | Un pezzo d'angolo (4 orientamenti) e un pilastro isolato. |
-| **Vene minerali nelle due direzioni** | Esistono una vena blu solo in direzione SO‑NE e una dorata solo in SW‑NO. Per l'altra direzione uso l'immagine specchiata. | Vena di quarzo e vena di magma in entrambe le direzioni, sia con tesoro (`*`) sia senza. |
+| **Angoli e pilastri dei muri** | Ogni casella di muro ha un solo tratto, nella direzione della parete. Negli angoli uso il tratto SW‑NO, quindi lo spigolo resta leggermente aperto. | Facoltativo: un pezzo d'angolo (4 orientamenti) e un pilastro isolato. |
+| **Vene minerali** | Come indicato, ogni vena ha sempre lo stesso colore nelle due direzioni: quarzo blu, magma dorato (per la direzione mancante uso l'immagine specchiata). | Niente. |
+| **Pavimenti aggiuntivi** | `pavimenti.png` e `muri.png` nella cartella sono ancora quelli del 3 dicembre: non ho trovato le tile di pavimento aggiuntive. | Ricaricare il file, se le tile nuove sono in un foglio diverso. |
 | **Tipi di trappola** | Per freccia, dardi (4 tipi), gas (5 tipi), "blackened spot" (fuoco) e "corroded rock" (acido) uso l'unico tile "Trap". La botola usa "Pit". | Un tile per ciascuna famiglia: freccia, dardo, gas, fuoco, acido, botola, runa di teletrasporto e runa di evocazione. |
 | **Glifo di protezione** (Glyph of Warding / Rune of Protection) | Uso "Dungeon Floor E" (la rosa dei venti). | Un pavimento con runa luminosa. |
 | **Muro di confine permanente** | Uguale al muro normale. | Facoltativo: una variante più scura o con rinforzi. |
@@ -60,37 +70,24 @@ Non hanno un'icona dedicata (uso l'icona della mappa):
 Non servono: "Hands" (`melee1`) e "Hard Leather Shoes" (`scarpe`), che in umoria
 non esistono.
 
-### 2.4 Oggetti non identificati (importante per il gameplay)
+### 2.4 Oggetti non identificati
 
-In umoria pozioni, pergamene, anelli, amuleti, bacchette, bastoni e funghi hanno
-un aspetto casuale per ogni partita ("a Blue Potion", "a Birch Staff",
-"a Ruby Ring"…) finché non vengono identificati. Se mostrassi l'icona già etichettata
-(es. "Strength potion") svelerei l'oggetto, quindi per gli oggetti non ancora
-identificati uso l'icona generica della categoria. Per una resa fedele servono:
-
-| Categoria | Varianti nel gioco |
-|---|---|
-| Pozioni per colore | 49 colori |
-| Funghi | 22 tipi |
-| Bacchette per metallo | 25 metalli |
-| Bastoni per legno | 25 legni |
-| Anelli per pietra | 32 pietre |
-| Amuleti | 11 tipi |
-| Pergamene | 1 icona generica (va bene così) |
-
-L'elenco completo dei nomi è in `umoria/src/data_tables.cpp`.
+Risolto con i nuovi fogli. Il gioco esporta per ogni oggetto il suo aspetto casuale della
+partita, e l'icona mostra quell'aspetto (colore della pozione, metallo della bacchetta, …)
+finché l'oggetto non è identificato; dopo, mostra l'icona con il nome. Le pergamene
+non identificate usano la pergamena di `anelli_amuleti_pergamena`.
 
 ## 3. Interfaccia (elementi nuovi, non presenti nell'originale)
 
 | Elemento | Situazione attuale |
 |---|---|
-| **Sfondo del menu della città** | Gradiente con le carte dei 6 negozianti. Si potrebbero aggiungere l'illustrazione della città e le 6 facciate dei negozi. |
+| **Sfondo del menu della città** | Cornice di `sfondo_popup` con le carte dei 6 negozianti. Si potrebbero aggiungere l'illustrazione della città e le 6 facciate dei negozi. |
 | **Schermata del titolo** | Solo testo. Manca un'illustrazione. |
-| **Effetti delle magie e dei soffi** | Un bagliore arancione generico. Servono sprite per magic missile, fuoco, gelo, fulmine, acido, gas velenoso e luce, sia come proiettile sia come esplosione. |
-| **Icone di stato** (affamato, cieco, confuso, avvelenato, impaurito, paralizzato, veloce/lento) | Ora sono scritte di testo sulla riga in basso, come nell'originale. |
+| **Altri stati** | "Searching", "Resting", "Study" e i contatori di riposo restano scritti: non hanno un'icona. |
+| **Bordo delle finestre sopra la mappa** | Per le finestre piccole (inventario, elenchi) uso la cornice senza lo stemma, che altrimenti coprirebbe la prima riga. |
 | **Lapide e schermata di morte** | Testo ASCII dell'originale. |
 | **Animazioni** | Personaggio e mostri si spostano con una traslazione rapida, come richiesto. Gli sprite hanno un solo orientamento e non hanno animazioni di attacco. |
-| **Invisible Stalker** | Lo sprite originale è quasi trasparente e il ritaglio ha perso parte del corpo. Il mostro è invisibile, quindi si vede di rado. |
+| **Invisible Stalker** | Non viene disegnato, come indicato. |
 
 ## 4. Formato consigliato per i nuovi elementi
 

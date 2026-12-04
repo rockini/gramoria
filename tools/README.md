@@ -12,6 +12,7 @@ Esegui dalla radice del repository:
 export SHEETS=/percorso/dei/fogli/png     # m00.png ... wand.png
 export SPRITES=build/sprites
 python3 tools/runall.py                   # ritaglia tutti i fogli (crea build/sprites/<foglio>/)
+python3 tools/newsheets.py                # fogli del 4 dicembre: aspetti casuali, icone, carte, effetti, sfondi
 python3 tools/mapitems.py                 # associa le icone agli oggetti di umoria (build/sprites/itemmap.json)
 python3 tools/atlas.py                    # crea web/assets.json
 python3 web/build_html.py                 # rigenera gramoria.html
